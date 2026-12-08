@@ -60,7 +60,7 @@ const user = db.create({ name: "Amit", city: "Surat" });
 console.log("Created:", user);
 console.log("Found:", db.findById(user.id));
 console.log("Updated:", db.update(user.id, { city: "Ahmedabad" }));
-console.log("Deleted:", db.delete(user.id));
-console.log("After delete:", db.findById(user.id));
+// console.log("Deleted:", db.delete(user.id));
+// console.log("After delete:", db.findById(user.id));
 
 export default db;
