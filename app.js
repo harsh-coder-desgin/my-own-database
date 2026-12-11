@@ -1,15 +1,28 @@
 import fs from "node:fs";
-import users from "./data/users.json" with { type: "json" };
+import v8 from "v8"
 
 class MyDB {
-  constructor(fileName, data) {
+  constructor(fileName) {
     this.fileName = fileName; // file path used for saving
-    this.data = data;         // array imported from JSON
+    this.data = [];         // array imported from JSON
   }
 
-  // import is read-only, so we write to the file ourselves
   save() {
-    fs.writeFileSync(this.fileName, JSON.stringify(this.data, null, 2));
+    const buf = v8.serialize(this.data);      
+    const numbers = [...buf];                
+    fs.writeFileSync(this.fileName, JSON.stringify(numbers));
+  }
+
+  read_DB(){
+    const text = fs.readFileSync(this.fileName, 'utf8');
+    if (text.length === 0) {
+      console.log(`Database file "${this.fileName}" is empty. Starting with empty data.`);
+      this.data = [];
+      return;
+    }
+    const numbers = JSON.parse(text);        
+    const buf = Buffer.from(numbers);        
+    this.data = v8.deserialize(buf);  
   }
 
   // random number id that doesn't already exist
@@ -53,14 +66,13 @@ class MyDB {
   }
 }
 
-const db = new MyDB("./data/users.json", users);
+const db = new MyDB("./data/users.js");
+// db.read_DB()
 
 // ---- test ----
 const user = db.create({ name: "Amit", city: "Surat" });
 console.log("Created:", user);
-console.log("Found:", db.findById(user.id));
-console.log("Updated:", db.update(user.id, { city: "Ahmedabad" }));
+// console.log("Found:", db.findById(user.id));
+// console.log("Updated:", db.update(user.id, { city: "Ahmedabad" }));
 // console.log("Deleted:", db.delete(user.id));
 // console.log("After delete:", db.findById(user.id));
-
-export default db;
